@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Feras Marjieh portfolio</title>
-<meta name="claude:search" content="A dark, cinematic photography portfolio with a rotating wireframe planet, a cursor image trail, a row of featured clients, a hover-to-reveal list of four kinds of work and full-screen photo galleries. Covers weddings, watch and product shoots, portraits, live music, short films, a food documentary reel series and a CRT-style games and 3D showcase. Similar to an award-style creative studio or photographer website.">
+<meta name="claude:search" content="A dark, cinematic photography portfolio with a rotating wireframe planet, a cursor image trail, a row of featured clients, an explorable world mode, a hover-to-reveal list of four kinds of work and full-screen photo galleries. Covers weddings, watch and product shoots, portraits, live music, short films, a food documentary reel series and a CRT-style games and 3D showcase. Similar to an award-style creative studio or photographer website.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -30,14 +30,16 @@ nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:cent
 nav b{font-family:var(--serif);font-weight:400;font-size:24px;margin-right:auto;text-decoration:none}
 nav a{text-decoration:none;color:var(--dim);font-size:15px;padding:10px 0}
 nav a:hover{color:var(--ink)}
-nav .soon{border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:14px;color:var(--dim)}
+nav .soon{border:1px solid var(--acc);border-radius:99px;padding:8px 14px;font-size:14px;color:var(--ink);text-decoration:none}
+nav .soon:hover{background:var(--acc);color:#1C1B19}
+@media(max-width:640px){nav a.soon{display:inline-block}}
 nav .soon i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
 @media(max-width:640px){nav a{display:none}nav .soon{font-size:13px}}
 </style>
 <nav>
   <b>Feras Marjieh</b>
   <a href="#feat">Featured</a><a href="#work">Work</a><a href="#food">Nazareth Food</a><a href="#film">Film</a><a href="#play">Interactive</a><a href="#about">About</a>
-  <span class="soon" title="An explorable 3D version of this portfolio is being built"><i></i>World mode in progress</span>
+  <a class="soon" href="world.html"><i></i>Enter world mode</a>
 </nav>
 
 <style>
