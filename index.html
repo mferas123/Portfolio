@@ -408,7 +408,7 @@ $('rP').onclick=()=>rstep(-1);$('rN').onclick=()=>rstep(1);
 /* films */
 const F=[
  {id:'kapQFN8mzu4',t:'Against the World',k:'Short film · written and directed',p:'Sami and Alma meet and fall in love, until one day Alma comes home with a secret of her own.'},
- {id:'d3PNiD8RX78',t:'OUT',k:'Short film · personal',p:'A film about the internal struggle behind the bold choices an artist makes, and what they cost the person making them.'},
+ {id:'HZI15MDdUVo',t:'Cycle',k:'Short film · one continuous shot',p:'A student wakes up late and rushes out of the house. In one unbroken take the day turns to night and back to morning, all with practical lighting on set.'},
  {id:'N5OuDfEFeFM',t:'Skyscraper of Dreams',k:'Documentary',p:'Following CBI and the production company Equinox, step by step.'}];
 const yt=id=>'https://www.youtube.com/watch?v='+id;
 $('films').innerHTML=F.map((f,i)=>`<article class="fm"><button class="fx" data-f="${i}" aria-label="Play ${esc(f.t)}"><img src="https://i.ytimg.com/vi/${f.id}/maxresdefault.jpg" alt="" loading="lazy" data-id="${f.id}"><span class="ph">${esc(f.t)}</span><span class="pl"><i></i>Play film</span></button><div><p class="k">${esc(f.k)}</p><h3>${esc(f.t)}</h3><p>${esc(f.p)}</p><a href="${yt(f.id)}" target="_blank" rel="noopener">Watch on YouTube</a></div></article>`).join('');
