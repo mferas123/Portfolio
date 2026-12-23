@@ -323,11 +323,28 @@ footer{position:relative;z-index:2;background:var(--bg);border-top:1px solid var
 #pv figure{margin:0;flex:none;height:100%;scroll-snap-align:center;display:flex;align-items:center}
 #pv figure img{height:100%;width:auto;max-width:92vw;object-fit:contain}
 #pv .ft{display:flex;gap:10px;justify-content:center;align-items:center;padding-bottom:16px}
+#pv .rail.col figure.cl{width:min(92vw,calc((100svh - 178px)*1.75));height:100%;display:grid;gap:10px;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));align-items:stretch}
+#pv .tile{border:0;padding:0;margin:0;background:#1a1917;border-radius:0;cursor:zoom-in;display:block;overflow:hidden;min-width:0;min-height:0;position:relative}
+#pv .tile img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.7,.2,1),filter .4s}
+#pv .tile:hover img{transform:scale(1.035)}
+#pv .tile:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#pv .c3 .tile:nth-child(1){grid-column:1/5;grid-row:1/3}#pv .c3 .tile:nth-child(2){grid-column:5/13;grid-row:1}#pv .c3 .tile:nth-child(3){grid-column:5/13;grid-row:2}
+#pv .c4 .tile:nth-child(1){grid-column:1/8;grid-row:1}#pv .c4 .tile:nth-child(2){grid-column:8/13;grid-row:1}#pv .c4 .tile:nth-child(3){grid-column:1/6;grid-row:2}#pv .c4 .tile:nth-child(4){grid-column:6/13;grid-row:2}
+#pv .c2 .tile:nth-child(1){grid-column:1/8;grid-row:1/3}#pv .c2 .tile:nth-child(2){grid-column:8/13;grid-row:1/3}
+#pv .c1 .tile{grid-column:1/13;grid-row:1/3}
+@media (max-width:720px){#pv .rail.col figure.cl{width:88vw;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+ #pv .rail.col figure.cl .tile{grid-column:1/3!important}
+ #pv .c3 .tile:nth-child(1){grid-row:2!important}#pv .c3 .tile:nth-child(2){grid-row:1!important}#pv .c3 .tile:nth-child(3){grid-row:3!important}
+ #pv .rail.col figure.c4{grid-template-rows:repeat(4,minmax(0,1fr))}#pv .c4 .tile:nth-child(n){grid-row:auto!important}}
+#pv .zm{position:absolute;inset:0;background:rgba(20,19,18,.97);display:flex;align-items:center;justify-content:center;cursor:zoom-out;z-index:2;padding:3vw}
+#pv .zm[hidden]{display:none}
+#pv .zm img{max-width:100%;max-height:100%;object-fit:contain}
 #pv .ft span{color:var(--dim);font-size:14px;min-width:70px;text-align:center}
 </style>
 <dialog id="pv" aria-label="Project gallery">
   <div class="hd"><h3 id="pvT"></h3><span class="meta" id="pvM"></span><button class="x" id="pvX" aria-label="Close">✕</button></div>
   <div class="rail" id="rail"></div>
+  <div class="zm" id="zm" hidden tabindex="-1" role="button" aria-label="Close larger photo"><img id="zmI" alt=""></div>
   <div class="ft"><button class="nv" id="pvP" aria-label="Previous photo">←</button><span id="pvN"></span><button class="nv" id="pvF" aria-label="Next photo">→</button></div>
 </dialog>
 
@@ -356,9 +373,12 @@ const $=id=>document.getElementById(id);
 
 /* one row per kind of work */
 const list=$('list');
+/* take one photo from each shoot in turn so every brand shows up early */
+const mix=a=>{const o=[],q=a.map(x=>[...x]);while(q.some(x=>x.length))q.forEach(x=>x.length&&o.push(x.shift()));return o};
 const G=Object.keys(CAT).map(c=>{const ps=P.filter(p=>p.c==c).sort((a,b)=>b.d.localeCompare(a.d));
   const ys=ps.map(p=>p.d.slice(0,4)),y0=ys[ys.length-1],y1=ys[0];
-  return {t:CAT[c],m:(y0==y1?y0:y0+'–'+y1),i:ps.flatMap(p=>p.i)}});
+  const i=c=='watch'?mix(ps.map(p=>p.i)):ps.flatMap(p=>p.i);
+  return {c,t:CAT[c],m:(y0==y1?y0:y0+'–'+y1),i}});
 const shoot=p=>({t:CAT[p.c],m:fmt(p.d),i:p.i});
 list.innerHTML=G.map((g,i)=>`<li><button data-i="${i}"><span class="t">${esc(g.t)}</span><span class="c">${g.i.length} photos</span><span class="d">${g.m}</span></button></li>`).join('')+`<li><button data-sec="food"><span class="t">Nazareth Food</span><span class="c">9 episodes</span><span class="d">712K views</span></button></li><li><button data-sec="film"><span class="t">Film</span><span class="c">3 films</span><span class="d">Watch below</span></button></li><li><button data-sec="play"><span class="t">Games and 3D</span><span class="c">4 projects</span><span class="d">Unity · Maya</span></button></li>`;
 
@@ -457,15 +477,32 @@ tune(0);
 
 /* gallery dialog */
 const pv=$('pv'),rail=$('rail');let cur=null;
+/* collage pages: a portrait with two landscapes, or four landscapes */
+function pages(ims){const q=ims.map((m,j)=>({m,j,p:m[2]>m[1]})),out=[];
+  while(q.length){const pi=q.slice(0,4).findIndex(x=>x.p);
+    if(pi>=0){const pt=q.splice(pi,1)[0],ls=[];while(ls.length<2&&q.length){const k=q.findIndex(x=>!x.p);ls.push(q.splice(k<0?0:k,1)[0])}out.push({k:'c3',t:[pt,...ls]})}
+    else{const t=q.splice(0,4);
+      /* widest photos go in the wide cells (first and last) */
+      const s=[...t].sort((a,b)=>b.m[1]/b.m[2]-a.m[1]/a.m[2]);
+      out.push({k:'c'+t.length,t:t.length==4?[s[0],s[2],s[3],s[1]]:s})}}
+  return out}
 function openP(p,k=0){cur=p;$('pvT').textContent=p.t;$('pvM').textContent=p.m;
-  rail.innerHTML=p.i.map((m,j)=>`<figure><img src="${lg(m[0])}" width="${m[1]}" height="${m[2]}" alt="${esc(p.t)}, photo ${j+1}"></figure>`).join('');
+  if(p.c=='watch'){rail.classList.add('col');
+    rail.innerHTML=pages(p.i).map(g=>`<figure class="cl ${g.k}">${g.t.map(x=>`<button class="tile" data-z="${lg(x.m[0])}" aria-label="Open photo ${x.j+1} larger"><img src="${lg(x.m[0])}" width="${x.m[1]}" height="${x.m[2]}" alt="${esc(p.t)}, photo ${x.j+1}" loading="lazy"></button>`).join('')}</figure>`).join('')}
+  else{rail.classList.remove('col');
+  rail.innerHTML=p.i.map((m,j)=>`<figure><img src="${lg(m[0])}" width="${m[1]}" height="${m[2]}" alt="${esc(p.t)}, photo ${j+1}"></figure>`).join('')}
   pv.showModal();requestAnimationFrame(()=>{rail.children[k]?.scrollIntoView({inline:'center',block:'nearest'});cnt2()});}
 function idx(){const c=rail.scrollLeft+rail.clientWidth/2;let b=0,d=1e9;[...rail.children].forEach((f,j)=>{const m=f.offsetLeft+f.offsetWidth/2,dd=Math.abs(m-c);if(dd<d){d=dd;b=j}});return b}
-function cnt2(){if(cur)$('pvN').textContent=(idx()+1)+' / '+cur.i.length}
-function go(n){const j=Math.min(cur.i.length-1,Math.max(0,idx()+n));rail.children[j].scrollIntoView({inline:'center',block:'nearest',behavior:RM?'auto':'smooth'})}
+function cnt2(){if(cur)$('pvN').textContent=(idx()+1)+' / '+rail.children.length}
+function go(n){const j=Math.min(rail.children.length-1,Math.max(0,idx()+n));rail.children[j].scrollIntoView({inline:'center',block:'nearest',behavior:RM?'auto':'smooth'})}
 rail.addEventListener('scroll',cnt2,{passive:true});
 $('pvX').onclick=()=>pv.close();$('pvP').onclick=()=>go(-1);$('pvF').onclick=()=>go(1);
-pv.addEventListener('keydown',e=>{if(e.key=='ArrowRight'){e.preventDefault();go(1)}if(e.key=='ArrowLeft'){e.preventDefault();go(-1)}});
+const zm=$('zm'),zmI=$('zmI');
+rail.addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;zmI.src=b.dataset.z;zmI.alt=b.querySelector('img').alt;zm.hidden=false;zm.focus()});
+zm.onclick=()=>{zm.hidden=true};
+pv.addEventListener('cancel',e=>{if(!zm.hidden){e.preventDefault();zm.hidden=true}});
+pv.addEventListener('close',()=>{zm.hidden=true});
+pv.addEventListener('keydown',e=>{if(!zm.hidden)return;if(e.key=='ArrowRight'){e.preventDefault();go(1)}if(e.key=='ArrowLeft'){e.preventDefault();go(-1)}});
 pv.addEventListener('click',e=>{if(e.target==pv||e.target==rail)pv.close()});
 
 /* image trail */
