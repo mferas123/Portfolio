@@ -332,11 +332,16 @@ footer{position:relative;z-index:2;background:var(--bg);border-top:1px solid var
 #pv .c4 .tile:nth-child(1){grid-column:1/8;grid-row:1}#pv .c4 .tile:nth-child(2){grid-column:8/13;grid-row:1}#pv .c4 .tile:nth-child(3){grid-column:1/6;grid-row:2}#pv .c4 .tile:nth-child(4){grid-column:6/13;grid-row:2}
 #pv .c2 .tile:nth-child(1){grid-column:1/8;grid-row:1/3}#pv .c2 .tile:nth-child(2){grid-column:8/13;grid-row:1/3}
 #pv .c1 .tile{grid-column:1/13;grid-row:1/3}
+#pv .rail.col figure.row,#pv .rail.col figure.st{display:flex;gap:10px;height:auto;align-self:center;width:min(92vw,calc((100svh - 178px)*var(--w)))}
+#pv .rail.col figure.st{flex-direction:column;width:min(92vw,calc((100svh - 178px - 10px)*var(--w)))}
+#pv figure.row .tile{aspect-ratio:var(--ar);flex:calc(var(--ar)) 1 0;min-width:0}
+#pv figure.st .tile{aspect-ratio:var(--ar);width:100%}
 #pv .l3 .tile:nth-child(1){grid-column:1/8;grid-row:1/3}#pv .l3 .tile:nth-child(2){grid-column:8/13;grid-row:1}#pv .l3 .tile:nth-child(3){grid-column:8/13;grid-row:2}
 #pv .p1 .tile{grid-column:4/10;grid-row:1/3}
 #pv .p2 .tile:nth-child(1){grid-column:1/7;grid-row:1/3}#pv .p2 .tile:nth-child(2){grid-column:7/13;grid-row:1/3}
 #pv .p3 .tile:nth-child(1){grid-column:1/5;grid-row:1/3}#pv .p3 .tile:nth-child(2){grid-column:5/9;grid-row:1/3}#pv .p3 .tile:nth-child(3){grid-column:9/13;grid-row:1/3}
 @media (max-width:720px){#pv .rail.col figure.cl{width:88vw;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+ #pv .rail.col figure.row{flex-wrap:wrap}#pv figure.row .tile:nth-child(2){order:-1;flex-basis:100%}
  #pv .rail.col figure.cl .tile{grid-column:1/3!important}
  #pv .c3 .tile:nth-child(1){grid-row:2!important}#pv .c3 .tile:nth-child(2){grid-row:1!important}#pv .c3 .tile:nth-child(3){grid-row:3!important}
  #pv .c2 .tile:nth-child(1),#pv .l3 .tile:nth-child(1){grid-row:1!important}#pv .c2 .tile:nth-child(2){grid-row:2/4!important}#pv .l3 .tile:nth-child(2){grid-row:2!important}#pv .l3 .tile:nth-child(3){grid-row:3!important}
@@ -484,9 +489,12 @@ tune(0);
 /* gallery dialog */
 const pv=$('pv'),rail=$('rail');let cur=null;
 /* where to anchor a crop inside its collage cell */
+/* hand-picked pages: st = stacked full frames, row = one row of full frames */
+const MAN={'Live music':[{k:'st',ids:['shows/3f9a2229','shows/3f9a2155']},{k:'row',ids:['shows/3f9a1559','shows/3f9a1838','shows/3f9a2254']}]};
 const POS={'weddings/3f9a5844-2':'50% 100%'};
 /* collage pages: a portrait with two landscapes, or four landscapes */
-function pages(ims){const q=ims.map((m,j)=>({m,j,p:m[2]>m[1]})),out=[];
+function pages(ims,t){if(MAN[t]){const by={};ims.forEach((m,j)=>by[m[0]]={m,j,p:m[2]>m[1]});return MAN[t].map(g=>({k:g.k,t:g.ids.map(i=>by[i])}))}
+const q=ims.map((m,j)=>({m,j,p:m[2]>m[1]})),out=[];
   const nl=()=>q.filter(x=>!x.p).length,take=f=>q.splice(q.findIndex(f),1)[0];
   while(q.length){const pi=q.slice(0,4).findIndex(x=>x.p);
     if(pi>=0&&nl()>=2){const pt=q.splice(pi,1)[0];out.push({k:'c3',t:[pt,take(x=>!x.p),take(x=>!x.p)]})}
@@ -498,9 +506,13 @@ function pages(ims){const q=ims.map((m,j)=>({m,j,p:m[2]>m[1]})),out=[];
       const s=[...t].sort((a,b)=>b.m[1]/b.m[2]-a.m[1]/a.m[2]);
       out.push({k:'c'+t.length,t:t.length==4?[s[0],s[2],s[3],s[1]]:s})}}
   return out}
+/* flex pages keep every photo uncropped: size the page from the photos' shapes */
+const fxs=g=>{const r=g.t.map(x=>x.m[1]/x.m[2]);
+  if(g.k=='row')return ` style="--w:${r.reduce((a,b)=>a+b,0).toFixed(3)}"`;
+  if(g.k=='st')return ` style="--w:${(1/r.reduce((a,b)=>a+1/b,0)).toFixed(3)}"`;return ''};
 function openP(p,k=0){cur=p;$('pvT').textContent=p.t;$('pvM').textContent=p.m;
   if(p.c){rail.classList.add('col');
-    rail.innerHTML=pages(p.i).map(g=>`<figure class="cl ${g.k}">${g.t.map(x=>`<button class="tile" data-z="${lg(x.m[0])}" aria-label="Open photo ${x.j+1} larger"><img${POS[x.m[0]]?` style="object-position:${POS[x.m[0]]}"`:''} src="${lg(x.m[0])}" width="${x.m[1]}" height="${x.m[2]}" alt="${esc(p.t)}, photo ${x.j+1}" loading="lazy"></button>`).join('')}</figure>`).join('')}
+    rail.innerHTML=pages(p.i,p.t).map(g=>`<figure class="cl ${g.k}"${fxs(g)}>${g.t.map(x=>`<button class="tile" style="--ar:${x.m[1]}/${x.m[2]}" data-z="${lg(x.m[0])}" aria-label="Open photo ${x.j+1} larger"><img${POS[x.m[0]]?` style="object-position:${POS[x.m[0]]}"`:''} src="${lg(x.m[0])}" width="${x.m[1]}" height="${x.m[2]}" alt="${esc(p.t)}, photo ${x.j+1}" loading="lazy"></button>`).join('')}</figure>`).join('')}
   else{rail.classList.remove('col');
   rail.innerHTML=p.i.map((m,j)=>`<figure><img src="${lg(m[0])}" width="${m[1]}" height="${m[2]}" alt="${esc(p.t)}, photo ${j+1}"></figure>`).join('')}
   pv.showModal();requestAnimationFrame(()=>{rail.children[k]?.scrollIntoView({inline:'center',block:'nearest'});cnt2()});}
