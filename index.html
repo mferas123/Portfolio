@@ -483,6 +483,8 @@ tune(0);
 
 /* gallery dialog */
 const pv=$('pv'),rail=$('rail');let cur=null;
+/* where to anchor a crop inside its collage cell */
+const POS={'weddings/3f9a5844-2':'50% 100%'};
 /* collage pages: a portrait with two landscapes, or four landscapes */
 function pages(ims){const q=ims.map((m,j)=>({m,j,p:m[2]>m[1]})),out=[];
   const nl=()=>q.filter(x=>!x.p).length,take=f=>q.splice(q.findIndex(f),1)[0];
@@ -498,7 +500,7 @@ function pages(ims){const q=ims.map((m,j)=>({m,j,p:m[2]>m[1]})),out=[];
   return out}
 function openP(p,k=0){cur=p;$('pvT').textContent=p.t;$('pvM').textContent=p.m;
   if(p.c&&p.c!='live'){rail.classList.add('col');
-    rail.innerHTML=pages(p.i).map(g=>`<figure class="cl ${g.k}">${g.t.map(x=>`<button class="tile" data-z="${lg(x.m[0])}" aria-label="Open photo ${x.j+1} larger"><img src="${lg(x.m[0])}" width="${x.m[1]}" height="${x.m[2]}" alt="${esc(p.t)}, photo ${x.j+1}" loading="lazy"></button>`).join('')}</figure>`).join('')}
+    rail.innerHTML=pages(p.i).map(g=>`<figure class="cl ${g.k}">${g.t.map(x=>`<button class="tile" data-z="${lg(x.m[0])}" aria-label="Open photo ${x.j+1} larger"><img${POS[x.m[0]]?` style="object-position:${POS[x.m[0]]}"`:''} src="${lg(x.m[0])}" width="${x.m[1]}" height="${x.m[2]}" alt="${esc(p.t)}, photo ${x.j+1}" loading="lazy"></button>`).join('')}</figure>`).join('')}
   else{rail.classList.remove('col');
   rail.innerHTML=p.i.map((m,j)=>`<figure><img src="${lg(m[0])}" width="${m[1]}" height="${m[2]}" alt="${esc(p.t)}, photo ${j+1}"></figure>`).join('')}
   pv.showModal();requestAnimationFrame(()=>{rail.children[k]?.scrollIntoView({inline:'center',block:'nearest'});cnt2()});}
