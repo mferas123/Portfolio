@@ -383,7 +383,7 @@ const list=$('list');
 const mix=a=>{const o=[],q=a.map(x=>[...x]);while(q.some(x=>x.length))q.forEach(x=>x.length&&o.push(x.shift()));return o};
 const G=Object.keys(CAT).map(c=>{const ps=P.filter(p=>p.c==c).sort((a,b)=>b.d.localeCompare(a.d));
   const ys=ps.map(p=>p.d.slice(0,4)),y0=ys[ys.length-1],y1=ys[0];
-  const i=c!='live'?mix(ps.map(p=>p.i)):ps.flatMap(p=>p.i);
+  const i=mix(ps.map(p=>p.i));
   return {c,t:CAT[c],m:(y0==y1?y0:y0+'–'+y1),i}});
 const shoot=p=>({t:CAT[p.c],m:fmt(p.d),i:p.i});
 list.innerHTML=G.map((g,i)=>`<li><button data-i="${i}"><span class="t">${esc(g.t)}</span><span class="c">${g.i.length} photos</span><span class="d">${g.m}</span></button></li>`).join('')+`<li><button data-sec="food"><span class="t">Nazareth Food</span><span class="c">9 episodes</span><span class="d">712K views</span></button></li><li><button data-sec="film"><span class="t">Film</span><span class="c">3 films</span><span class="d">Watch below</span></button></li><li><button data-sec="play"><span class="t">Games and 3D</span><span class="c">4 projects</span><span class="d">Unity · Maya</span></button></li>`;
@@ -499,7 +499,7 @@ function pages(ims){const q=ims.map((m,j)=>({m,j,p:m[2]>m[1]})),out=[];
       out.push({k:'c'+t.length,t:t.length==4?[s[0],s[2],s[3],s[1]]:s})}}
   return out}
 function openP(p,k=0){cur=p;$('pvT').textContent=p.t;$('pvM').textContent=p.m;
-  if(p.c&&p.c!='live'){rail.classList.add('col');
+  if(p.c){rail.classList.add('col');
     rail.innerHTML=pages(p.i).map(g=>`<figure class="cl ${g.k}">${g.t.map(x=>`<button class="tile" data-z="${lg(x.m[0])}" aria-label="Open photo ${x.j+1} larger"><img${POS[x.m[0]]?` style="object-position:${POS[x.m[0]]}"`:''} src="${lg(x.m[0])}" width="${x.m[1]}" height="${x.m[2]}" alt="${esc(p.t)}, photo ${x.j+1}" loading="lazy"></button>`).join('')}</figure>`).join('')}
   else{rail.classList.remove('col');
   rail.innerHTML=p.i.map((m,j)=>`<figure><img src="${lg(m[0])}" width="${m[1]}" height="${m[2]}" alt="${esc(p.t)}, photo ${j+1}"></figure>`).join('')}
